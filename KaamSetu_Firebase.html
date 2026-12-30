@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#241447">
+<title>KaamSetu – Skills Connect</title>
+<style>
+:root{--purple:#7048d8;--deep:#241447;--bg:#f5f3fc;--ink:#211d32;--muted:#777486}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink);padding-bottom:78px}
+header{background:var(--deep);color:#fff;padding:24px 18px 26px;border-radius:0 0 26px 26px}.brand{font-size:27px;font-weight:700}.tagline{color:#d9d1ed;margin-top:7px;font-size:14px}
+.search{width:100%;padding:16px;border:0;border-radius:14px;margin-top:20px;font-size:16px;outline:none}
+main{padding:22px 16px;max-width:900px;margin:auto}.intro{margin:34px 0 24px}.intro h2{font-size:21px;margin-bottom:8px}.muted{color:var(--muted);line-height:1.5}
+h3{font-size:19px;margin:22px 0 14px}.chips{display:flex;gap:9px;overflow:auto;padding-bottom:8px}.chip{border:0;background:#fff;border-radius:22px;padding:12px 17px;white-space:nowrap;font-size:14px}.chip.active{background:var(--purple);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card,.panel{background:#fff;border-radius:17px;padding:16px;box-shadow:0 4px 16px #2414470b}.emoji{font-size:29px}.card h4{font-size:16px;margin:13px 0 7px}.card p{font-size:13px;color:var(--muted);min-height:34px}.price{color:var(--purple);font-weight:700;font-size:18px;margin:14px 0}
+button{cursor:pointer;font-family:inherit}.primary{background:var(--purple);color:#fff;border:0;border-radius:10px;padding:12px 14px;width:100%;font-size:15px}.secondary{background:#eee9fb;color:var(--purple);border:0;border-radius:10px;padding:11px 14px;width:100%;font-size:14px;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0000000c;z-index:5}nav button{border:0;background:none;color:#8264c9;font-size:13px;padding:4px 7px}nav button span{display:block;font-size:20px;margin-bottom:3px}
+.hidden{display:none!important}.panel{padding:19px;margin:14px 0}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid #dedbe8;border-radius:10px;padding:12px;font-size:15px;background:#fff}.field textarea{min-height:80px;resize:vertical}
+.small{font-size:12px;color:var(--muted)}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{font-size:12px;background:#eee9fb;color:var(--purple);padding:6px 9px;border-radius:20px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.danger{background:#fff0f0;color:#b3261e;border:0;border-radius:9px;padding:10px}.status{font-size:13px;margin:10px 0;color:#4c3b78}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{padding-left:max(18px,calc((100% - 868px)/2));padding-right:max(18px,calc((100% - 868px)/2))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">✦ KaamSetu</div>
+  <div class="tagline">Skills Connect. Opportunities Grow.</div>
+  <input id="search" class="search" placeholder="Search services..." oninput="renderHome()">
+</header>
+<main>
+<section id="homePage">
+  <div class="intro"><h2>Find your next opportunity 👋</h2><div class="muted">Discover services and connect with talented people.</div></div>
+  <h3>Categories</h3><div class="chips" id="categories"></div>
+  <div class="topline"><h3>Popular Services</h3><span class="small" id="serviceCount"></span></div>
+  <div class="grid" id="serviceGrid"></div>
+</section>
+<section id="explorePage" class="hidden"><h2>Explore Services</h2><p class="muted">Find a service and contact its seller.</p><div class="grid" id="exploreGrid"></div></section>
+<section id="savedPage" class="hidden"><h2>Saved Services</h2><p class="muted">Your bookmarked services.</p><div class="grid" id="savedGrid"></div></section>
+<section id="profilePage" class="hidden"><h2>My Profile</h2><div id="profileContent"></div></section>
+<section id="sellerPage" class="hidden">
+  <div class="topline"><h2>Seller Dashboard</h2><span class="pill">Seller</span></div>
+  <p class="muted">Manage your services and view customer enquiries.</p>
+  <div class="panel"><h3 style="margin-top:0">Add a service</h3>
+    <div class="field"><label>Service title</label><input id="newTitle" placeholder="e.g. Logo Design"></div>
+    <div class="field"><label>Category</label><select id="newCategory"><option>Writing</option><option>Design</option><option>Marketing</option><option>Video</option><option>Technology</option><option>Other</option></select></div>
+    <div class="field"><label>Description</label><textarea id="newDescription" placeholder="Describe what you offer"></textarea></div>
+    <div class="field"><label>Starting price (₹)</label><input id="newPrice" type="number" min="1" placeholder="e.g. 499"></div>
+    <button class="primary" onclick="addService()">＋ Publish service</button>
+  </div>
+  <h3>Your services</h3><div id="sellerServices"></div><h3>Customer enquiries</h3><div id="sellerOrders"></div>
+</section>
+</main>
+<nav>
+<button onclick="showPage('homePage')"><span>⌂</span>Home</button><button onclick="showPage('explorePage')"><span>◉</span>Explore</button><button onclick="showPage('savedPage')"><span>♡</span>Saved</button><button onclick="showPage('profilePage')"><span>♙</span>Profile</button>
+</nav>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC4lRSv6TWjThIx2XDrN4WKoaLqviVsZ0c",
+  authDomain: "kaamsetu-d8173.firebaseapp.com",
+  projectId: "kaamsetu-d8173",
+  storageBucket: "kaamsetu-d8173.firebasestorage.app",
+  messagingSenderId: "17454768998",
+  appId: "1:17454768998:web:151432bb840e79224a1ea7"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+
+const defaults=[
+{id:'d1',title:'Content Writing',category:'Writing',description:'Blogs and articles',price:299,emoji:'✍️',seller:'KaamSetu'},
+{id:'d2',title:'Graphic Design',category:'Design',description:'Logos and social posts',price:499,emoji:'🎨',seller:'KaamSetu'},
+{id:'d3',title:'Social Media',category:'Marketing',description:'Page management',price:399,emoji:'📱',seller:'KaamSetu'},
+{id:'d4',title:'Video Editing',category:'Video',description:'Reels and short videos',price:499,emoji:'🎬',seller:'KaamSetu'},
+{id:'d5',title:'Web Design',category:'Technology',description:'Modern websites',price:999,emoji:'💻',seller:'KaamSetu'},
+{id:'d6',title:'AI Services',category:'Other',description:'AI content and ideas',price:299,emoji:'🤖',seller:'KaamSetu'}
+];
+const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+let user=null, services=[...defaults], saved=get('ks_saved',[]), orders=[], activeCategory='All', authReady=false;
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function persist(){localStorage.setItem('ks_saved',JSON.stringify(saved))}
+function message(err){console.error(err);alert(err?.message||'Something went wrong. Please try again.')}
+function showPage(id){
+ document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='profilePage')renderProfile();if(id==='sellerPage')renderSeller();
+ if(id==='savedPage')renderSaved();if(id==='explorePage')renderExplore();
+ window.scrollTo(0,0)
+}
+function renderHome(){
+ const cats=['All',...new Set(services.map(s=>s.category))];
+ document.getElementById('categories').innerHTML=cats.map(c=>`<button class="chip ${activeCategory===c?'active':''}" onclick="setCategory('${esc(c)}')">${esc(c)}</button>`).join('');
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const list=services.filter(s=>(activeCategory==='All'||s.category===activeCategory)&&(`${s.title} ${s.category} ${s.description}`).toLowerCase().includes(q));
+ document.getElementById('serviceCount').textContent=list.length+' services';
+ document.getElementById('serviceGrid').innerHTML=list.length?list.map(serviceCard).join(''):'<div class="empty">No services found.</div>';
+}
+function setCategory(c){activeCategory=c;renderHome()}
+function serviceCard(s){return `<article class="card"><div class="emoji">${esc(s.emoji||'⭐')}</div><h4>${esc(s.title)}</h4><p>${esc(s.description)}</p><div class="price">Starting ₹${Number(s.price).toLocaleString('en-IN')}</div><button class="primary" onclick="viewService('${esc(s.id)}')">View Service</button><button class="secondary" onclick="toggleSave('${esc(s.id)}')">${saved.includes(s.id)?'♥ Saved':'♡ Save'}</button></article>`}
+function renderExplore(){document.getElementById('exploreGrid').innerHTML=services.map(serviceCard).join('')}
+function renderSaved(){const list=services.filter(s=>saved.includes(s.id));document.getElementById('savedGrid').innerHTML=list.length?list.map(serviceCard).join(''):'<div class="empty">You have not saved any services yet.</div>'}
+function toggleSave(id){saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];persist();renderHome();renderSaved();renderExplore()}
+async function loadServices(){
+ try{
+  const snap=await getDocs(collection(db,'services'));
+  const remote=snap.docs.map(d=>({id:d.id,...d.data()}));
+  services=[...defaults,...remote.filter(r=>!defaults.some(d=>d.id===r.id))];
+  renderHome();renderExplore();renderSaved();
+ }catch(e){console.error(e);alert('Could not load online services. Check Firestore Rules and internet connection.');}
+}
+async function loadOrders(){
+ orders=[];
+ if(!user)return;
+ try{
+  const qy=query(collection(db,'enquiries'),where('sellerUid','==',user.uid));
+  const snap=await getDocs(qy);orders=snap.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(e){console.error(e);}
+}
+async function viewService(id){
+ const s=services.find(x=>x.id===id);if(!s)return;
+ if(!user){alert('Please sign in first from Profile.');showPage('profilePage');return}
+ if(s.ownerUid===user.uid){alert('This is your own service.');return}
+ const seller=s.seller||'Seller';
+ const messageText=`Hello ${seller}, I am interested in your service: ${s.title}. Please share more details.`;
+ try{
+  await addDoc(collection(db,'enquiries'),{serviceId:s.id,title:s.title,customer:user.name,email:user.email,customerUid:user.uid,seller,sellerEmail:s.ownerEmail||'',sellerUid:s.ownerUid||'',message:messageText,status:'New',createdAt:serverTimestamp()});
+  alert('Enquiry sent successfully! The seller can see it in their dashboard.');
+ }catch(e){message(e)}
+}
+function renderProfile(){
+ const box=document.getElementById('profileContent');
+ if(!user){
+  box.innerHTML=`<div class="panel"><h3 style="margin-top:0">Welcome to KaamSetu</h3><p class="muted">Create an account or sign in to save services, contact sellers and publish services.</p>
+  <div class="field"><label>Your name (for new account)</label><input id="regName" placeholder="Enter your name"></div>
+  <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="name@example.com"></div>
+  <div class="field"><label>Password (minimum 6 characters)</label><input id="regPassword" type="password" placeholder="Enter password"></div>
+  <div class="field"><label>Account type (new account)</label><select id="regRole"><option>Customer</option><option>Seller</option></select></div>
+  <button class="primary" onclick="register()">Create account with Email</button>
+  <button class="secondary" onclick="loginEmail()">Sign in with Email</button>
+  <hr><button class="primary" onclick="loginGoogle()">Continue with Google</button>
+  <p class="small">Google sign-in requires opening the app from an authorized website domain, not directly as a file:// page.</p></div>`;
+  return;
+ }
+ box.innerHTML=`<div class="panel"><h3>👤 ${esc(user.name)}</h3><p>${esc(user.email)}</p><p><b>Account type:</b> ${esc(user.role)}</p>
+ ${user.role!=='Seller'?'<button class="primary" onclick="becomeSeller()">Become a Seller</button>':'<button class="primary" onclick="showPage(\'sellerPage\')">Open Seller Dashboard</button>'}
+ <button class="secondary" onclick="logout()">Logout</button></div>`;
+}
+async function register(){
+ const name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim(),password=document.getElementById('regPassword').value,role=document.getElementById('regRole').value;
+ if(!name||!email||password.length<6){alert('Enter your name, a valid email and a password of at least 6 characters.');return}
+ try{
+  const cred=await createUserWithEmailAndPassword(auth,email,password);
+  await updateProfile(cred.user,{displayName:name});
+  await setDoc(doc(db,'users',cred.user.uid),{name,email,role,createdAt:serverTimestamp()});
+  alert('Account created successfully!');
+ }catch(e){message(e)}
+}
+async function loginEmail(){
+ const email=document.getElementById('regEmail').value.trim(),password=document.getElementById('regPassword').value;
+ if(!email||!password){alert('Enter your email and password.');return}
+ try{await signInWithEmailAndPassword(auth,email,password)}catch(e){message(e)}
+}
+async function loginGoogle(){
+ try{
+  const result=await signInWithPopup(auth,googleProvider);
+  const ref=doc(db,'users',result.user.uid),snap=await getDoc(ref);
+  if(!snap.exists())await setDoc(ref,{name:result.user.displayName||'KaamSetu User',email:result.user.email,role:'Customer',createdAt:serverTimestamp()});
+ }catch(e){message(e)}
+}
+async function becomeSeller(){
+ if(!user)return;
+ try{await setDoc(doc(db,'users',user.uid),{role:'Seller'},{merge:true});user.role='Seller';renderProfile();renderSeller();alert('You are now a Seller.')}catch(e){message(e)}
+}
+async function logout(){if(confirm('Are you sure you want to logout?')){try{await signOut(auth);showPage('profilePage')}catch(e){message(e)}}}
+async function addService(){
+ if(!user||user.role!=='Seller'){alert('Please sign in and become a Seller first.');return}
+ const title=document.getElementById('newTitle').value.trim(),category=document.getElementById('newCategory').value,description=document.getElementById('newDescription').value.trim(),price=Number(document.getElementById('newPrice').value);
+ if(!title||!description||!price||price<1){alert('Please fill all fields and enter a valid price.');return}
+ try{
+  await addDoc(collection(db,'services'),{title,category,description,price,emoji:'⭐',seller:user.name,ownerEmail:user.email,ownerUid:user.uid,createdAt:serverTimestamp()});
+  ['newTitle','newDescription','newPrice'].forEach(id=>document.getElementById(id).value='');
+  await loadServices();renderSeller();alert('Your service has been published online!');
+ }catch(e){message(e)}
+}
+async function renderSeller(){
+ if(!user||user.role!=='Seller'){document.getElementById('sellerServices').innerHTML='<div class="empty">Sign in as a Seller to manage services.</div>';document.getElementById('sellerOrders').innerHTML='';return}
+ const mine=services.filter(s=>s.ownerUid===user.uid);
+ document.getElementById('sellerServices').innerHTML=mine.length?mine.map(s=>`<div class="panel"><b>${esc(s.title)}</b><p class="muted">${esc(s.description)} · ₹${s.price}</p><button class="danger" onclick="deleteService('${esc(s.id)}')">Delete service</button></div>`).join(''):'<div class="empty">You have not published any services yet.</div>';
+ await loadOrders();
+ document.getElementById('sellerOrders').innerHTML=orders.length?orders.map(o=>`<div class="panel"><b>${esc(o.title)}</b><p>From: ${esc(o.customer)} (${esc(o.email)})</p><p class="muted">${esc(o.message)}</p></div>`).join(''):'<div class="empty">No enquiries yet.</div>';
+}
+async function deleteService(id){
+ const s=services.find(x=>x.id===id);if(!s||s.ownerUid!==user?.uid)return;
+ if(confirm('Delete this service?')){try{await deleteDoc(doc(db,'services',id));saved=saved.filter(x=>x!==id);persist();await loadServices();renderSeller()}catch(e){message(e)}}
+}
+onAuthStateChanged(auth,async firebaseUser=>{
+ authReady=true;
+ if(firebaseUser){
+  try{
+   const ref=doc(db,'users',firebaseUser.uid),snap=await getDoc(ref);
+   if(!snap.exists())await setDoc(ref,{name:firebaseUser.displayName||'KaamSetu User',email:firebaseUser.email,role:'Customer',createdAt:serverTimestamp()});
+   const latest=await getDoc(ref),data=latest.data()||{};
+   user={uid:firebaseUser.uid,name:data.name||firebaseUser.displayName||'KaamSetu User',email:firebaseUser.email,role:data.role||'Customer'};
+  }catch(e){console.error(e);user={uid:firebaseUser.uid,name:firebaseUser.displayName||'KaamSetu User',email:firebaseUser.email,role:'Customer'};}
+ }else user=null;
+ renderProfile();await loadServices();if(user?.role==='Seller')await renderSeller();
+});
+window.showPage=showPage;window.renderHome=renderHome;window.setCategory=setCategory;window.viewService=viewService;window.toggleSave=toggleSave;window.register=register;window.loginEmail=loginEmail;window.loginGoogle=loginGoogle;window.becomeSeller=becomeSeller;window.logout=logout;window.addService=addService;window.deleteService=deleteService;
+renderHome();
+</script>
+</body>
+</html>
